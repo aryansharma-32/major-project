@@ -10,7 +10,8 @@ module.exports.listingSchema= Joi.object({
         image: Joi.object({
             url: Joi.string().allow("", null)
         }).allow("", null),
-        }).required(),
+        category: Joi.string().required(),
+        }).required()
 });
 
 module.exports.reviewSchema = Joi.object({

@@ -3,15 +3,14 @@ if (process.env.NODE_ENV !== "production") {
     require('dotenv').config({ path: path.join(__dirname, ".env") });
 }
 
-
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
 const path = require("path");
 
-
 const methodOverride=require("method-override");
 const session= require("express-session");
+const MongoStore = require('connect-mongo').default;
 const flash= require("connect-flash");
 const passport= require("passport");
 const LocalStrategy = require("passport-local");
@@ -28,10 +27,11 @@ const listingRouter= require("./router/listing.js");
 const reviewRouter= require("./router/review.js");
 const userRouter= require("./router/user.js");
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/project";
+//const MONGO_URL = "mongodb://127.0.0.1:27017/project";
+const dbUrl = process.env.ATLASDB_URL;
 
 async function main() {
-    await mongoose.connect(MONGO_URL);
+    await mongoose.connect(dbUrl);
 }
 
 main()
@@ -49,7 +49,20 @@ main()
   app.engine('ejs', ejsMate);
   app.use(express.static(path.join(__dirname,"/public")));
 
+  const store= MongoStore.create({
+  mongoUrl: dbUrl,
+  crypto: {
+    secret: "mysupersecretcode", 
+  },
+  touchafter: 24*3600,
+})
+
+store.on("error", () =>{
+ console.log("ERROR in MongoStore session store", err);
+});
+
   const sessionOptions = {
+  store,
   secret: "mysupersecretcode",
   resave: false,
   saveUninitialized: true,
@@ -64,6 +77,7 @@ main()
     res.send("Hi, I am root");
 });
 */
+ 
 app.use(session(sessionOptions));
 app.use(flash());
 

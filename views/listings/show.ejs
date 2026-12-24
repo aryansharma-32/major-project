@@ -1,4 +1,15 @@
 <% layout("/layouts/boilerplate")%>
+
+<style>
+  
+  .navbar form, 
+  .navbar input[name="search"], 
+  .navbar button[type="submit"] {
+    display: none !important;
+  }
+</style>
+
+
 <script>
   const mapToken = "<%= process.env.MAP_TOKEN %>";
   const listing = <%- JSON.stringify(listing) %>; 

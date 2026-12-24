@@ -7,7 +7,10 @@ const Listing = require("../models/listing.js");
 const {isLoggedIn,isOwner,validateListing} = require("../middleware.js");
 
 const listingController = require("../controllers/listing.js");
+const multer  = require('multer')
 
+const {storage} = require("../cloudConfig.js");
+const upload = multer({ storage });
 
 
  //INDEX ROUTEa
@@ -19,16 +22,20 @@ const listingController = require("../controllers/listing.js");
  //SHOW route 
     router.get("/:id", wrapAsync(listingController.showListing));
 
- //CREATE route
-    router.post("/", validateListing, wrapAsync(listingController.createListing));     
+ //CREATE route 
+      router.post("/", 
+         isLoggedIn,
+         upload.single("listing[image]"),
+         validateListing, 
+      wrapAsync(listingController.createListing)
+   ); 
+ //EDIT route
+    router.get("/:id/edit",isLoggedIn, isOwner, validateListing, wrapAsync(listingController.renderEditForm));
 
-    //EDIT route
-    router.get("/:id/edit",isLoggedIn, isOwner, wrapAsync(listingController.rednerEditForm));
+ //UPDATE route
+    router.put("/:id", isLoggedIn, isOwner, upload.single("listing[image]"), validateListing, wrapAsync(listingController.updateListing));
 
-    //UPDATE route
-    router.put("/:id", isLoggedIn, isOwner, validateListing, wrapAsync(listingController.updateListing));
-
-    //DELETE route
+ //DELETE route
     router.delete("/:id", isLoggedIn, isOwner, wrapAsync(listingController.destroyListing));
    
    
